@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Model Operations</title>
+
+    <style>
+        body {
+            background: #eef1f5;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+        }
+
+        .card {
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        h2 { margin-top: 0; }
+
+        input, button {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            margin-top: 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            background: #28a745;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #218838;
+        }
+
+        .result-box {
+            white-space: pre-wrap;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 10px;
+            border: 1px solid #ddd;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Add Model -->
+    <div class="card">
+        <h2>Add Model</h2>
+        <input id="id" type="number" placeholder="Enter ID">
+        <input id="name" type="text" placeholder="Enter Name">
+        <input id="price" type="number" placeholder="Enter Price">
+        <button onclick="addModel()">Add Model</button>
+        <div id="addResult" class="result-box"></div>
+    </div>
+
+    <!-- Get All Models -->
+    <div class="card">
+        <h2>Get All Models</h2>
+        <button onclick="getAllModels()">Load Models</button>
+        <div id="allModels" class="result-box"></div>
+    </div>
+
+    <!-- Get Model by ID -->
+    <div class="card">
+        <h2>Search Model by ID</h2>
+        <input id="searchId" type="number" placeholder="Enter ID">
+        <button onclick="getModelById()">Search</button>
+        <div id="searchResult" class="result-box"></div>
+    </div>
+
+</div>
+
+<script>
+
+const BASE_URL = "http://localhost:8080";
+
+function addModel() {
+    const model = {
+        id: document.getElementById("id").value,
+        name: document.getElementById("name").value,
+        price: document.getElementById("price").value
+    };
+
+    fetch(`${BASE_URL}/post`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(model)
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("addResult").innerText = "Added:\n" + JSON.stringify(data, null, 2);
+    });
+}
+
+function getAllModels() {
+    fetch(`${BASE_URL}/get`)
+        .then(res => res.json())
+        .then(data => {
+            document.getElementById("allModels").innerText = JSON.stringify(data, null, 2);
+        });
+}
+
+function getModelById() {
+    const id = document.getElementById("searchId").value;
+
+    fetch(`${BASE_URL}/get/${id}`)
+        .then(res => res.json())
+        .then(data => {
+            document.getElementById("searchResult").innerText = JSON.stringify(data, null, 2);
+        });
+}
+
+</script>
+
+</body>
+</html>
